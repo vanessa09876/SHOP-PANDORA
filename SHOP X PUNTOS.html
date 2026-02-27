@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Shop SV - points</title>
+
+<style>
+
+.logo{
+    position:fixed;
+    top:15px;
+    left:15px;
+    z-index:1000;
+}
+
+.logo img{
+    width:130px;
+    height:auto;
+}
+
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background-image: url("pandora.jpg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: rgba(0,0,0,0.6);
+    background-blend-mode: darken;
+    color:white;
+    margin:0;
+    padding:20px;
+    padding-top: 90px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:28px;
+
+}
+
+.search{
+    display:block;
+    margin:0 auto 30px auto;
+    padding:12px;
+    width:320px;
+    border-radius:8px;
+    border:none;
+    font-size:14px;
+}
+
+.shop{
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(230px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#1e293b;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 10px 20px rgba(0,0,0,0.4);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card img{
+    width:100%;
+    height:160px;
+    object-fit:contain;
+    background:#0f172a;
+}
+
+.card-content{
+    padding:15px;
+    text-align:center;
+}
+
+.price{
+    color:#22c55e;
+    font-weight:bold;
+    margin:8px 0;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">
+    <img src="logo.png" alt="Logo del servidor">
+</div>
+
+<h1>🛒 SHOP ARK PANDORA</h1>
+
+<input type="text" class="search" placeholder="Buscar criatura..." onkeyup="searchCreature()">
+
+<div class="shop" id="shop"></div>
+
+<script>
+
+const creatures = [
+{nombre:"Pluminoso", precio:"300", comando:"/buy A1", img:"https://www.dododex.com/media/creature/featherlight.png"},
+{nombre:"Bulbdog", precio:"200", comando:"/buy A2", img:"https://www.dododex.com/media/creature/bulbdog.png"},
+{nombre:"Lumiasta", precio:"200", comando:"/buy A3", img:"https://www.dododex.com/media/creature/shinehorn.png"},
+{nombre:"Lumigeco", precio:"300", comando:"/buy A4", img:"https://www.dododex.com/media/creature/glowtail.png"},
+{nombre:"Ferox", precio:"2 500", comando:"/buy A5", img:"https://www.dododex.com/media/creature/ferox.png"},
+{nombre:"Tropegnathus", precio:"3 000", comando:"/buy A6", img:"https://www.dododex.com/media/creature/tropeognathus.png"},
+{nombre:"Fenix", precio:"10 000", comando:"/buy A7", img:"https://www.dododex.com/media/creature/phoenix.png"},
+{nombre:"Abeja Reina Gigante", precio:"2 000", comando:"/buy A8", img:"https://www.dododex.com/media/creature/giantbee.png"},
+{nombre:"Achatina", precio:"2 000", comando:"/buy A9", img:"https://ark.wiki.gg/images/thumb/Achatina_PaintRegion5.png/256px-Achatina_PaintRegion5.png"},
+{nombre:"Pez Abisal", precio:"3 500", comando:"/buy A10", img:"https://www.dododex.com/media/creature/angler.png"},
+{nombre:"Allosaurus", precio:"600", comando:"/buy A11", img:"https://www.dododex.com/media/creature/allosaurus.png"},
+{nombre:"Amargasaurus", precio:"2 000", comando:"/buy A12", img:"https://www.dododex.com/media/creature/amargasaurus.png"},
+{nombre:"Andrewsarchus", precio:"2 000", comando:"/buy A13", img:"https://www.dododex.com/media/creature/andrewsarchus.png"},
+{nombre:"Ankylosaurio", precio:"2 000", comando:"/buy A14", img:"https://www.dododex.com/media/creature/ankylosaurus.png"},
+{nombre:"Araneo", precio:"500", comando:"/buy A15", img:"https://www.dododex.com/media/creature/araneo.png"},
+{nombre:"Archaeopteryx", precio:"300", comando:"/buy A16", img:"https://www.dododex.com/media/creature/archaeopteryx.png"},
+{nombre:"Argentavis", precio:"200", comando:"/buy A17", img:"https://www.dododex.com/media/creature/argentavis.png"},
+{nombre:"Argentavis-X", precio:"250", comando:"/buy A18", img:"https://ark.wiki.gg/images/thumb/X-Argentavis_PaintRegion0.png/256px-X-Argentavis_PaintRegion0.png"},
+{nombre:"Arthropluera", precio:"2 000", comando:"/buy A19", img:"https://www.dododex.com/media/creature/arthropluera.png"},
+{nombre:"Astrocetus", precio:"5 000", comando:"/buy A20", img:"https://www.dododex.com/media/creature/astrocetus.png"},
+{nombre:"Astrodelphis", precio:"6 000", comando:"/buy A21", img:"https://www.dododex.com/media/creature/astrodelphis.png"},
+{nombre:"Barionix", precio:"1 500", comando:"/buy A22", img:"https://ark.wiki.gg/images/thumb/Baryonyx_PaintRegion4_ASA.png/300px-Baryonyx_PaintRegion4_ASA.png"},
+{nombre:"Basilisco", precio:"3 500", comando:"/buy A23", img:"https://ark.wiki.gg/images/thumb/Basilisk_PaintRegion4_ASA.png/300px-Basilisk_PaintRegion4_ASA.png"},
+{nombre:"Basilosaurus-X", precio:"5 500", comando:"/buy A24", img:"https://static.wikia.nocookie.net/arksurvivalevolved_gamepedia/images/5/59/X-Basilosaurus_PaintRegion0.png"},
+{nombre:"Beelzebufo", precio:"500", comando:"/buy A25", img:"https://www.dododex.com/media/creature/beelzebufo.png"},
+{nombre:"Bloodstalker", precio:"5 000", comando:"/buy A26", img:"https://www.dododex.com/media/creature/bloodstalker.png"},
+{nombre:"Brontosaurus", precio:"400", comando:"/buy A27", img:"https://www.dododex.com/media/creature/brontosaurus.png"},
+{nombre:"Buitre", precio:"400", comando:"/buy A28", img:"https://www.dododex.com/media/creature/vulture.png"},
+{nombre:"Carbonemys", precio:"1 000", comando:"/buy A29", img:"https://www.dododex.com/media/creature/carbonemys.png"},
+{nombre:"Carcharodontosaurus", precio:"15 000", comando:"/buy A30", img:"https://www.dododex.com/media/creature/carcharodontosaurus.png"},
+{nombre:"Carnotaurus", precio:"500", comando:"/buy A31", img:"https://www.dododex.com/media/creature/carnotaurus.png"},
+{nombre:"Castor", precio:"500", comando:"/buy A32", img:"https://www.dododex.com/media/creature/castoroides.png"},
+{nombre:"Celacanto", precio:"50", comando:"/buy A33", img:"https://www.dododex.com/media/creature/coelacanth.png"},
+{nombre:"Chalicotherium", precio:"1 500", comando:"/buy A34", img:"https://www.dododex.com/media/creature/chalicotherium.png"},
+{nombre:"Compy", precio:"250", comando:"/buy A35", img:"https://www.dododex.com/media/creature/compy.png"},
+{nombre:"Daeodon", precio:"2 000", comando:"/buy A36", img:"https://www.dododex.com/media/creature/daeodon.png"},
+{nombre:"Desmodus", precio:"4 500", comando:"/buy A37", img:"https://www.dododex.com/media/creature/desmodus.png"},
+{nombre:"Deinonychus", precio:"6 000", comando:"/buy A38", img:"https://www.dododex.com/media/creature/deinonychus.png"},
+{nombre:"Diablo Espinoso", precio:"500", comando:"/buy A39", img:"https://www.dododex.com/media/creature/thornydragon.png"},
+{nombre:"Dientes de Sable", precio:"400", comando:"/buy A40", img:"https://www.dododex.com/media/creature/sabertooth.png"},
+{nombre:"Dilophosaur", precio:"350", comando:"/buy A41", img:"https://ark.wiki.gg/images/thumb/Dilo_PaintRegion5.png/256px-Dilo_PaintRegion5.png"},
+{nombre:"Dinopithecus", precio:"2 000", comando:"/buy A42", img:"https://www.dododex.com/media/creature/dinopithecus.png"},
+{nombre:"Dimetrodon", precio:"500", comando:"/buy A43", img:"https://www.dododex.com/media/creature/dimetrodon.png"},
+{nombre:"Dimorphodon", precio:"300", comando:"/buy A44", img:"https://www.dododex.com/media/creature/dimorphodon.png"},
+{nombre:"Diplocaulus", precio:"300", comando:"/buy A45", img:"https://ark.wiki.gg/images/thumb/Diplocaulus_PaintRegion1_ASA.png/300px-Diplocaulus_PaintRegion1_ASA.png"},
+{nombre:"Diplodocus", precio:"300", comando:"/buy A46", img:"https://www.dododex.com/media/creature/diplodocus.png"},
+{nombre:"Dire Bear", precio:"600", comando:"/buy A47", img:"https://www.dododex.com/media/creature/direbear.png"},
+{nombre:"Doedicurus", precio:"600", comando:"/buy A48", img:"https://www.dododex.com/media/creature/doedicurus.png"},
+{nombre:"Dragon de Roca", precio:"6 000", comando:"/buy A49", img:"https://www.dododex.com/media/creature/rockdrake.png"},
+{nombre:"Dunkleosteus", precio:"2 000", comando:"/buy A50", img:"https://www.dododex.com/media/creature/dunkleosteus.png"},
+{nombre:"Electrophorus", precio:"400", comando:"/buy A51", img:"https://www.dododex.com/media/creature/electrophorus.png"},
+{nombre:"Enforcer", precio:"2 000", comando:"/buy A52", img:"https://www.dododex.com/media/creature/enforcer.png"},
+{nombre:"Unicornio", precio:"5 000", comando:"/buy A53", img:"https://www.dododex.com/media/creature/unicorn.png"},
+{nombre:"Escarabajo Pelotero", precio:"500", comando:"/buy A54", img:"https://www.dododex.com/media/creature/dungbeetle.png"},
+{nombre:"Estego Tek", precio:"2 500", comando:"/buy A55", img:"https://ark.wiki.gg/images/Stegosaurus_Bionic_Costume.png"},
+{nombre:"Fenrir", precio:"5 000", comando:"/buy A56", img:"https://www.dododex.com/media/creature/fenrir.png"},
+{nombre:"Fjordhawk", precio:"2 000", comando:"/buy A57", img:"https://www.dododex.com/media/creature/fjordhawk.png"},
+{nombre:"Gacha", precio:"5 000", comando:"/buy A58", img:"https://www.dododex.com/media/creature/gacha.png"},
+{nombre:"Gallimimus", precio:"400", comando:"/buy A59", img:"https://www.dododex.com/media/creature/gallimimus.png"},
+{nombre:"Gasbags", precio:"500", comando:"/buy A60", img:"https://www.dododex.com/media/creature/gasbags.png"},
+{nombre:"Giganotossaurio-R", precio:"11 000", comando:"/buy A61", img:"https://ark.wiki.gg/images/thumb/R-Giganotosaurus_PaintRegion5.png/256px-R-Giganotosaurus_PaintRegion5.png"},
+{nombre:"Gigantopithecus", precio:"500", comando:"/buy A62", img:"https://www.dododex.com/media/creature/gigantopithecus.png"},
+{nombre:"Golem X", precio:"4 000", comando:"/buy A63", img:"https://static.wikia.nocookie.net/arksurvivalevolved_gamepedia/images/c/c3/X-Rock_Elemental_PaintRegion5.png"},
+{nombre:"Grifo", precio:"2 000", comando:"/buy A64", img:"https://www.dododex.com/media/creature/royalgriffin.png"},
+{nombre:"Hesperornis", precio:"300", comando:"/buy A65", img:"https://www.dododex.com/media/creature/hesperornis.png"},
+{nombre:"Hyaenodon", precio:"400", comando:"/buy A66", img:"https://www.dododex.com/media/creature/hyaenodon.png"},
+{nombre:"Ichthyornis", precio:"300", comando:"/buy A67", img:"https://www.dododex.com/media/creature/ichthyornis.png"},
+{nombre:"Ichthyosaurus", precio:"500", comando:"/buy A68", img:"https://www.dododex.com/media/creature/ichthyosaurus.png"},
+{nombre:"Iguanodon", precio:"300", comando:"/buy A69", img:"https://www.dododex.com/media/creature/iguanodon.png"},
+{nombre:"Jerbo", precio:"300", comando:"/buy A70", img:"https://www.dododex.com/media/creature/jerboa.png"},
+{nombre:"Kairuku", precio:"200", comando:"/buy A71", img:"https://www.dododex.com/media/creature/kairuku.png"},
+{nombre:"Kaprosuchus", precio:"1 000", comando:"/buy A72", img:"https://www.dododex.com/media/creature/kaprosuchus.png"},
+{nombre:"Karkino", precio:"2 000", comando:"/buy A73", img:"https://www.dododex.com/media/creature/karkinos.png"},
+{nombre:"Kentrosaurus", precio:"800", comando:"/buy A74", img:"https://www.dododex.com/media/creature/kentrosaurus.png"},
+{nombre:"Liopleurodon", precio:"4 000", comando:"/buy A75", img:"https://www.dododex.com/media/creature/liopleurodon.png"},
+{nombre:"Lymantria", precio:"500", comando:"/buy A76", img:"https://www.dododex.com/media/creature/lymantria.png"},
+{nombre:"Lystrosaurus", precio:"350", comando:"/buy A77", img:"https://www.dododex.com/media/creature/lystrosaurus.png"},
+{nombre:"Lobo", precio:"500", comando:"/buy A78", img:"https://www.dododex.com/media/creature/direwolf.png"},
+{nombre:"Maewing", precio:"500", comando:"/buy A79", img:"https://www.dododex.com/media/creature/maewing.png"},
+{nombre:"Magmasaur", precio:"3 000", comando:"/buy A80", img:"https://www.dododex.com/media/creature/magmasaur.png"},
+{nombre:"Mamut", precio:"1 200", comando:"/buy A81", img:"https://www.dododex.com/media/creature/mammoth.png"},
+{nombre:"Managarmr", precio:"5 000", comando:"/buy A82", img:"https://www.dododex.com/media/creature/managarmr.png"},
+{nombre:"Manta", precio:"450", comando:"/buy A83", img:"https://www.dododex.com/media/creature/manta.png"},
+{nombre:"Mantis", precio:"3 000", comando:"/buy A84", img:"https://www.dododex.com/media/creature/mantis.png"},
+{nombre:"Megachelon", precio:"5 000", comando:"/buy A85", img:"https://www.dododex.com/media/creature/megachelon.png"},
+{nombre:"Megalania", precio:"1 000", comando:"/buy A86", img:"https://ark.wiki.gg/images/thumb/Megalania_PaintRegion0_ASA.png/300px-Megalania_PaintRegion0_ASA.png"},
+{nombre:"Megaterio", precio:"1 500", comando:"/buy A87", img:"https://www.dododex.com/media/creature/megatherium.png"},
+{nombre:"Megalodon - X", precio:"2 500", comando:"/buy A88", img:"https://www.dododex.com/media/creature/megalodon.png"},
+{nombre:"Megalosaurus", precio:"700", comando:"/buy A89", img:"https://www.dododex.com/media/creature/megalosaurus.png"},
+{nombre:"Mesopithecus", precio:"300", comando:"/buy A90", img:"https://www.dododex.com/media/creature/mesopithecus.png"},
+{nombre:"Microraptor", precio:"300", comando:"/buy A91", img:"https://www.dododex.com/media/creature/microraptor.png"},
+{nombre:"Morellatops", precio:"500", comando:"/buy A92", img:"https://www.dododex.com/media/creature/morellatops.png"},
+{nombre:"Mosasaurus-X", precio:"5 000", comando:"/buy A93", img:"https://www.dododex.com/media/creature/mosasaurus.png"},
+{nombre:"Moschops", precio:"1 000", comando:"/buy A94", img:"https://www.dododex.com/media/creature/moschops.png"},
+{nombre:"Nutria", precio:"300", comando:"/buy A95", img:"https://www.dododex.com/media/creature/otter.png"},
+{nombre:"Noglin", precio:"10 000", comando:"/buy A96", img:"https://www.dododex.com/media/creature/noglin.png"},
+{nombre:"Oviraptor", precio:"300", comando:"/buy A97", img:"https://www.dododex.com/media/creature/oviraptor.png"},
+{nombre:"Ovis", precio:"500", comando:"/buy A98", img:"https://www.dododex.com/media/creature/ovis.png"},
+{nombre:"Pachy", precio:"500", comando:"/buy A99", img:"https://www.dododex.com/media/creature/pachy.png"},
+{nombre:"Pachyrhinosaurus", precio:"500", comando:"/buy A100", img:"https://www.dododex.com/media/creature/pachyrhinosaurus.png"},
+{nombre:"Paraceratherium", precio:"300", comando:"/buy A101", img:"https://www.dododex.com/media/creature/paracer.png"},
+{nombre:"Parasaurio Tek", precio:"400", comando:"/buy A102", img:"https://ark.wiki.gg/images/thumb/Tek_Parasaur_PaintRegion0_ASA.png/300px-Tek_Parasaur_PaintRegion0_ASA.png"},
+{nombre:"Pegomastax", precio:"1 000", comando:"/buy A103", img:"https://www.dododex.com/media/creature/pegomastax.png"},
+{nombre:"Pelagornis", precio:"500", comando:"/buy A104", img:"https://www.dododex.com/media/creature/pelagornis.png"},
+{nombre:"Phiomia", precio:"400", comando:"/buy A105", img:"https://ark.wiki.gg/images/thumb/Phiomia_PaintRegion0_ASA.png/300px-Phiomia_PaintRegion0_ASA.png"},
+{nombre:"Plesiosaur", precio:"1 000", comando:"/buy A106", img:"https://www.dododex.com/media/creature/plesiosaur.png"},
+{nombre:"Procoptodon", precio:"500", comando:"/buy A107", img:"https://www.dododex.com/media/creature/procoptodon.png"},
+{nombre:"Pteranodon", precio:"300", comando:"/buy A108", img:"https://www.dododex.com/media/creature/pteranodon.png"},
+{nombre:"Pulmonoscorpius", precio:"500", comando:"/buy A109", img:"https://www.dododex.com/media/creature/pulmonoscorpius.png"},
+{nombre:"Purlovia", precio:"800", comando:"/buy A110", img:"https://www.dododex.com/media/creature/purlovia.png"},
+{nombre:"Quetzal Tek", precio:"1 000", comando:"/buy A111", img:"https://ark.wiki.gg/images/thumb/Tek_Quetzal_PaintRegion5_ASA.png/300px-Tek_Quetzal_PaintRegion5_ASA.png"},
+{nombre:"Raptor Tek", precio:"500", comando:"/buy A112", img:"https://ark.wiki.gg/images/thumb/Tek_Raptor_PaintRegion0_ASA.png/300px-Tek_Raptor_PaintRegion0_ASA.png"},
+{nombre:"Rotorrata", precio:"500", comando:"/buy A113", img:"https://www.dododex.com/media/creature/rollrat.png"},
+{nombre:"Ravager", precio:"500", comando:"/buy A114", img:"https://www.dododex.com/media/creature/ravager.png"},
+{nombre:"Reaper King", precio:"6 000", comando:"/buy A115", img:"https://www.dododex.com/media/creature/reaper.png"},
+{nombre:"Rex-X", precio:"4 500", comando:"/buy A116", img:"https://ark.wiki.gg/images/thumb/X-Rex_PaintRegion1.png/256px-X-Rex_PaintRegion1.png"},
+{nombre:"Rhyniognatha", precio:"10 000", comando:"/buy A117", img:"https://www.dododex.com/media/creature/rhyniognatha.png"},
+{nombre:"Rinoceronte Lanudo", precio:"1 500", comando:"/buy A118", img:"https://www.dododex.com/media/creature/woollyrhino.png"},
+{nombre:"Sarcosuchus", precio:"700", comando:"/buy A119", img:"https://www.dododex.com/media/creature/sarco.png"},
+{nombre:"Shadowmane", precio:"5 000", comando:"/buy A120", img:"https://www.dododex.com/media/creature/shadowmane.png"},
+{nombre:"Sinomacrops", precio:"600", comando:"/buy A121", img:"https://www.dododex.com/media/creature/sinomacrops.png"},
+{nombre:"Snow owl-R", precio:"1 500", comando:"/buy A122", img:"https://www.dododex.com/media/creature/snowowl.png"},
+{nombre:"Spinosaurus", precio:"2 000", comando:"/buy A123", img:"https://www.dododex.com/media/creature/spinosaur.png"},
+{nombre:"Stryder (al azar)", precio:"20 000", comando:"/buy A124", img:"https://ark.wiki.gg/images/thumb/Tek_Stryder_PaintRegion2.jpg/256px-Tek_Stryder_PaintRegion2.jpg"},
+{nombre:"Tapejara-X", precio:"1 200", comando:"/buy A125", img:"https://static.wikia.nocookie.net/arksurvivalevolved_gamepedia/images/a/ab/X-Tapejara_PaintRegion5.png"},
+{nombre:"Terror Bird", precio:"500", comando:"/buy A126", img:"https://www.dododex.com/media/creature/terrorbird.png"},
+{nombre:"Therizinosaurus", precio:"3 000", comando:"/buy A127", img:"https://www.dododex.com/media/creature/therizinosaurus.png"},
+{nombre:"Thylacoleo -R", precio:"2 000", comando:"/buy A128", img:"https://arkdino.com/images/dinos/Thylacoleo.webp"},
+{nombre:"Titanoboa", precio:"200", comando:"/buy A129", img:"https://www.dododex.com/media/creature/titanoboa.png"},
+{nombre:"Triceratops Tek", precio:"2 000", comando:"/buy A130", img:"https://ark.wiki.gg/images/Triceratops_Bionic_Costume.png"},
+{nombre:"Troodon", precio:"500", comando:"/buy A131", img:"https://www.dododex.com/media/creature/troodon.png"},
+{nombre:"Tusoteuthis", precio:"7 000", comando:"/buy A132", img:"https://www.dododex.com/media/creature/tusoteuthis.png"},
+{nombre:"Velonasaur", precio:"2 500", comando:"/buy A133", img:"https://www.dododex.com/media/creature/velonasaur.png"},
+{nombre:"Voidwyrm", precio:"6 000", comando:"/buy A134", img:"https://www.dododex.com/media/creature/voidwyrm.png"},
+{nombre:"Yutyrannus", precio:"3 000", comando:"/buy A135", img:"https://www.dododex.com/media/creature/yutyrannus.png"},
+{nombre:"Wyvern Veneno", precio:"2 500", comando:"/buy A136", img:"https://i.ytimg.com/vi/9Eq37ju7tJ0/maxresdefault.jpg"}
+];
+
+function getImage(nombre){
+    return "https://static.wikia.nocookie.net/arksurvivalevolved_gamepedia/images/5/5b/Featherlight_PaintRegion0.png";
+}
+
+function renderShop(list){
+    const shop = document.getElementById("shop");
+    shop.innerHTML = "";
+
+    list.forEach(creature=>{
+        shop.innerHTML += `
+        <div class="card">
+            <img src="${creature.img}">
+            <div class="card-content">
+                <h3>${creature.nombre}</h3>
+                <p class="price">Costo: ${creature.precio} points</p>
+                <button onclick="copyCommand('${creature.comando}')">Copy</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+function copyCommand(cmd){
+    navigator.clipboard.writeText(cmd);
+    alert("Comando copiado: " + cmd);
+}
+
+function searchCreature(){
+    const text = document.querySelector(".search").value.toLowerCase();
+    const filtered = creatures.filter(c=>c.nombre.toLowerCase().includes(text));
+    renderShop(filtered);
+}
+
+renderShop(creatures);
+
+</script>
+
+</body>
+</html>
